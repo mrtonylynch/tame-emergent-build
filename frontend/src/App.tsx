@@ -7,7 +7,10 @@ import {
   Gem,
   HelpCircle,
   Settings,
+  UserPlus,
 } from 'lucide-react';
+import { JwSearchCard } from './components/JwSearchCard';
+import { ReferModal } from './components/ReferModal';
 import type { LucideProps } from 'lucide-react';
 import { useApp } from './context/AppContext';
 import { Onboarding } from './components/Onboarding';
@@ -42,6 +45,7 @@ export default function App() {
   const [clutterOpen, setClutterOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [pricingOpen, setPricingOpen] = useState(false);
+  const [referOpen, setReferOpen] = useState(false);
   const [autoStart, setAutoStart] = useState<{ minutes: number; nonce: number } | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
 
@@ -93,6 +97,7 @@ export default function App() {
             <HeaderAction icon={Compass} label="Onboarding Wizard" shortLabel="Setup" onClick={() => setSettingsOpen(true)} />
             <HeaderAction icon={Brush} label="Clutter Triage" shortLabel="Triage" onClick={() => setClutterOpen(true)} />
             <HeaderAction icon={Gem} label="SaaS Pricing" shortLabel="Plans" emphasized onClick={() => setPricingOpen(true)} />
+            <HeaderAction icon={UserPlus} label="Refer a friend" shortLabel="Refer" testId="refer-friend-btn" onClick={() => setReferOpen(true)} />
             <button
               onClick={() => setRecoveryOpen(true)}
               className="ml-1 inline-flex items-center gap-1.5 rounded-xl border border-clay-200 bg-clay-50 px-3.5 py-2 text-xs font-bold text-clay-700 shadow-sm hover:bg-clay-100 sm:text-sm"
@@ -173,6 +178,7 @@ export default function App() {
                     Jehovah's Witnesses — meetings, study & goals
                   </h3>
                   <div className="space-y-6">
+                    <SafeSection name="JwSearchCard"><JwSearchCard /></SafeSection>
                     <SafeSection name="SpiritualGoalsCard"><SpiritualGoalsCard /></SafeSection>
                     <SafeSection name="HabitKillerCard"><HabitKillerCard today={today} /></SafeSection>
                     <SafeSection name="MeetingWorkbookCard"><MeetingWorkbookCard /></SafeSection>
@@ -209,6 +215,7 @@ export default function App() {
       <ClutterModal open={clutterOpen} onClose={() => setClutterOpen(false)} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <PricingModal open={pricingOpen} onClose={() => setPricingOpen(false)} />
+      <ReferModal open={referOpen} onClose={() => setReferOpen(false)} />
     </div>
   );
 }
@@ -231,8 +238,10 @@ function HeaderAction({
   label,
   shortLabel,
   emphasized = false,
+  testId,
   onClick,
 }: {
+  testId?: string;
   icon: ComponentType<LucideProps>;
   label: string;
   shortLabel: string;
@@ -241,6 +250,7 @@ function HeaderAction({
 }) {
   return (
     <button
+      data-testid={testId}
       onClick={onClick}
       className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium sm:text-sm ${
         emphasized

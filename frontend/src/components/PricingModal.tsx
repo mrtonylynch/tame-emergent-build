@@ -28,7 +28,7 @@ export function PricingModal({ open, onClose }: { open: boolean; onClose: () => 
         />
         <PlanCard
           name="Forward Motion Pro"
-          price="$12"
+          price="$4.99"
           suffix="/ month"
           detail="Full coaching, briefs, and pattern diagnostics."
           features={proFeatures}
