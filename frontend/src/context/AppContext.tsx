@@ -39,7 +39,7 @@ import {
 } from '../services/storage';
 import { generateInitialPlan, pickWeeklyBooks } from '../lib/plan';
 import { diagnoseThemes } from '../lib/scripture';
-import { analyzeTone } from '../lib/coaching';
+import { analyzeTone, MOOD_TONE } from '../lib/coaching';
 
 type ToneState = JournalEntry['tone'];
 
@@ -213,11 +213,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
         // Seed the journal entry with the mood so the diagnosis engine
         // (verses, books, coaching tone) picks it up immediately.
         const existing = s.journal.find((j) => j.date === date);
+        const tone = MOOD_TONE[mood];
         let journal;
         if (existing) {
           journal = s.journal.map((j) =>
             j.id === existing.id
-              ? { ...j, tone: mood as JournalEntry['tone'], text: j.text }
+              ? { ...j, tone, text: j.text }
               : j,
           );
         } else {
@@ -226,7 +227,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
               id: uid(),
               date,
               text: '',
-              tone: mood as JournalEntry['tone'],
+              tone,
               createdAt: new Date().toISOString(),
             },
             ...s.journal,

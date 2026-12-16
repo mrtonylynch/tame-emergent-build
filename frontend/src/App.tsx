@@ -32,6 +32,7 @@ import { Scoreboard } from './components/Scoreboard';
 import { PricingModal } from './components/PricingModal';
 import { MilestonesCard } from './components/MilestonesCard';
 import { PatternDataCard } from './components/PatternDataCard';
+import { SafeSection } from './components/SafeSection';
 import { coachingFor } from './lib/coaching';
 import { todaysJournal } from './services/storage';
 
@@ -109,48 +110,48 @@ export default function App() {
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         {layout === 'scoreboard' ? (
           <>
-            <DailyTextBanner />
-            <MorningCheckIn date={today} />
-            <FruitReminder />
-            <Scoreboard date={today} />
-            <AnchorStrip date={today} />
-            <ResetReviewCard today={today} />
-            <StreakInsuranceBanner date={today} />
-            {showScripture && <VerseAnchor date={today} />}
-            <JournalCard date={today} />
-            <MasterListCard date={today} tone={coaching} onStartRecovery={() => setRecoveryOpen(true)} />
-            <DoneListCard date={today} />
+            <SafeSection name="DailyTextBanner"><DailyTextBanner /></SafeSection>
+            <SafeSection name="MorningCheckIn"><MorningCheckIn date={today} /></SafeSection>
+            <SafeSection name="FruitReminder"><FruitReminder /></SafeSection>
+            <SafeSection name="Scoreboard"><Scoreboard date={today} /></SafeSection>
+            <SafeSection name="AnchorStrip"><AnchorStrip date={today} /></SafeSection>
+            <SafeSection name="ResetReviewCard"><ResetReviewCard today={today} /></SafeSection>
+            <SafeSection name="StreakInsuranceBanner"><StreakInsuranceBanner date={today} /></SafeSection>
+            {showScripture && <SafeSection name="VerseAnchor"><VerseAnchor date={today} /></SafeSection>}
+            <SafeSection name="JournalCard"><JournalCard date={today} /></SafeSection>
+            <SafeSection name="MasterListCard"><MasterListCard date={today} tone={coaching} onStartRecovery={() => setRecoveryOpen(true)} /></SafeSection>
+            <SafeSection name="DoneListCard"><DoneListCard date={today} /></SafeSection>
             <section>
               <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-ink-soft">
                 Books, milestones & patterns
               </h3>
               <div className="grid items-start gap-6 lg:grid-cols-12">
                 <div className="space-y-6 lg:col-span-8">
-                  <ReadingShelf />
-                  <MilestonesCard />
+                  <SafeSection name="ReadingShelf"><ReadingShelf /></SafeSection>
+                  <SafeSection name="MilestonesCard"><MilestonesCard /></SafeSection>
                 </div>
                 <div className="space-y-6 lg:col-span-4">
-                  <PatternDataCard onOpenRecovery={() => setRecoveryOpen(true)} />
+                  <SafeSection name="PatternDataCard"><PatternDataCard onOpenRecovery={() => setRecoveryOpen(true)} /></SafeSection>
                 </div>
               </div>
             </section>
           </>
         ) : (
           <div className="mx-auto max-w-3xl space-y-6">
-            <DailyTextBanner />
-            <MorningCheckIn date={today} />
-            <FruitReminder />
-            <CalmGreeting date={today} />
-            <AnchorStrip date={today} />
-            <ResetReviewCard today={today} />
-            <StreakInsuranceBanner date={today} />
-            {showScripture && <VerseAnchor date={today} />}
-            <JournalCard date={today} />
-            <MasterListCard date={today} tone={coaching} onStartRecovery={() => setRecoveryOpen(true)} />
-            <DoneListCard date={today} />
-            <ReadingShelf />
-            <MilestonesCard />
-            <PatternDataCard onOpenRecovery={() => setRecoveryOpen(true)} />
+            <SafeSection name="DailyTextBanner"><DailyTextBanner /></SafeSection>
+            <SafeSection name="MorningCheckIn"><MorningCheckIn date={today} /></SafeSection>
+            <SafeSection name="FruitReminder"><FruitReminder /></SafeSection>
+            <SafeSection name="CalmGreeting"><CalmGreeting date={today} /></SafeSection>
+            <SafeSection name="AnchorStrip"><AnchorStrip date={today} /></SafeSection>
+            <SafeSection name="ResetReviewCard"><ResetReviewCard today={today} /></SafeSection>
+            <SafeSection name="StreakInsuranceBanner"><StreakInsuranceBanner date={today} /></SafeSection>
+            {showScripture && <SafeSection name="VerseAnchor"><VerseAnchor date={today} /></SafeSection>}
+            <SafeSection name="JournalCard"><JournalCard date={today} /></SafeSection>
+            <SafeSection name="MasterListCard"><MasterListCard date={today} tone={coaching} onStartRecovery={() => setRecoveryOpen(true)} /></SafeSection>
+            <SafeSection name="DoneListCard"><DoneListCard date={today} /></SafeSection>
+            <SafeSection name="ReadingShelf"><ReadingShelf /></SafeSection>
+            <SafeSection name="MilestonesCard"><MilestonesCard /></SafeSection>
+            <SafeSection name="PatternDataCard"><PatternDataCard onOpenRecovery={() => setRecoveryOpen(true)} /></SafeSection>
           </div>
         )}
 
@@ -172,9 +173,9 @@ export default function App() {
                     Jehovah's Witnesses — meetings, study & goals
                   </h3>
                   <div className="space-y-6">
-                    <SpiritualGoalsCard />
-                    <HabitKillerCard today={today} />
-                    <MeetingWorkbookCard />
+                    <SafeSection name="SpiritualGoalsCard"><SpiritualGoalsCard /></SafeSection>
+                    <SafeSection name="HabitKillerCard"><HabitKillerCard today={today} /></SafeSection>
+                    <SafeSection name="MeetingWorkbookCard"><MeetingWorkbookCard /></SafeSection>
                   </div>
                 </section>
                 <div className="text-center">

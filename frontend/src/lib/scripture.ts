@@ -86,7 +86,7 @@ const THEME_VERSES: Record<Theme, string[]> = {
 export function diagnoseThemes(text: string, tone: ToneState): Theme[] {
   const lower = ` ${text.toLowerCase()} `;
   const themes = new Set<Theme>();
-  if (tone !== 'Neutral') themes.add(tone);
+  if (tone !== 'Neutral' && tone in THEME_VERSES) themes.add(tone);
   for (const theme of Object.keys(THEME_KEYWORDS) as Theme[]) {
     if (theme === tone) continue;
     if (THEME_KEYWORDS[theme].some((kw) => lower.includes(kw))) themes.add(theme);

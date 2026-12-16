@@ -36,6 +36,7 @@ export function MorningCheckIn({ date }: { date: string }) {
             return (
               <button
                 key={m.value}
+                data-testid={`mood-checkin-${m.value.toLowerCase()}`}
                 onClick={() => setMoodCheckIn(date, m.value)}
                 aria-pressed={active}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${

@@ -1,5 +1,6 @@
 import type { TameState, Task, Milestone } from '../lib/types';
 import { defaultResetRhythm } from '../lib/rhythm';
+import { normalizeTone } from '../lib/coaching';
 import type { HabitCheck } from '../lib/types';
 
 const STORAGE_KEY = 'tame:v1';
@@ -99,6 +100,7 @@ export function loadState(): TameState {
     if (!state.resetRhythm) state.resetRhythm = defaultResetRhythm();
     if (!state.resetReviews) state.resetReviews = {};
     if (!state.moodCheckIns) state.moodCheckIns = {};
+    state.journal = (state.journal ?? []).map((j) => ({ ...j, tone: normalizeTone(j.tone) }));
     if (!state.habitChecks) state.habitChecks = {};
     if (!state.verseSource) state.verseSource = 'today';
     if (!state.weekReadings) state.weekReadings = {};

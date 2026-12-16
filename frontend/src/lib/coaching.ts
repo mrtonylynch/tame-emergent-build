@@ -1,6 +1,7 @@
 import type {
   BatteryZone,
   GuidanceMode,
+  MorningMood,
   ToneState,
   StallReason,
 } from './types';
@@ -128,7 +129,23 @@ const COACHING: Record<ToneState, CoachingCopy> = {
 };
 
 export function coachingFor(tone: ToneState): CoachingCopy {
-  return COACHING[tone];
+  return COACHING[tone] ?? COACHING.Neutral;
+}
+
+export const MOOD_TONE: Record<MorningMood, ToneState> = {
+  Heavy: 'Overwhelmed',
+  Anxious: 'Anxious',
+  Foggy: 'Scattered',
+  Steady: 'Neutral',
+  Determined: 'Determined',
+};
+
+const KNOWN_TONES = new Set(Object.keys(COACHING));
+
+// Repairs tones saved as raw mood words (or anything unknown).
+export function normalizeTone(tone: string | undefined): ToneState {
+  if (tone && KNOWN_TONES.has(tone)) return tone as ToneState;
+  return MOOD_TONE[tone as MorningMood] ?? 'Neutral';
 }
 
 // ---------- Battery ----------
