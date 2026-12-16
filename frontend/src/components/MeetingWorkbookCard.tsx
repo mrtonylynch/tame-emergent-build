@@ -1,4 +1,6 @@
-import { BookMarked, CalendarDays, ExternalLink, Sun } from 'lucide-react';
+import { useState } from 'react';
+import { BookMarked, CalendarDays, ExternalLink, Share2, Sun } from 'lucide-react';
+import { ShareDayTextModal } from './ShareDayTextModal';
 import { Card, SectionTitle } from './ui';
 import { useApp } from '../context/AppContext';
 import { meetingWorkbookFor, studyArticleFor, DAILY_TEXT_URL } from '../lib/scripture';
@@ -7,6 +9,7 @@ import { builtinReadingFor, weekKeyOf, weekLabelOf } from '../lib/workbook';
 /** Prominent 'Text for the day' banner shown at the top of the dashboard for JW mode. */
 export function DailyTextBanner() {
   const { state } = useApp();
+  const [shareOpen, setShareOpen] = useState(false);
   if (state.guidanceMode !== 'jw') return null;
 
   return (
@@ -26,6 +29,7 @@ export function DailyTextBanner() {
             </p>
           </div>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
         <a
           href={DAILY_TEXT_URL}
           target="_blank"
@@ -34,7 +38,16 @@ export function DailyTextBanner() {
         >
           Read the day's text <ExternalLink size={12} />
         </a>
+        <button
+          data-testid="daytext-share-btn"
+          onClick={() => setShareOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-sage-200 bg-card px-4 py-2 text-xs font-bold text-sage-700 shadow-sm transition-colors hover:bg-sage-50"
+        >
+          <Share2 size={12} /> Share with a student
+        </button>
+        </div>
       </div>
+      <ShareDayTextModal open={shareOpen} onClose={() => setShareOpen(false)} />
     </div>
   );
 }

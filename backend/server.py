@@ -10,10 +10,11 @@ from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 
 try:
     from backend.clerk_auth import clerk_router
-    from backend import billing
+    from backend import billing, ideas
 except ModuleNotFoundError:
     from clerk_auth import clerk_router
     import billing
+    import ideas
 
 
 @asynccontextmanager
@@ -26,6 +27,7 @@ app = FastAPI(lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 app.include_router(clerk_router)
 app.include_router(billing.router)
+app.include_router(ideas.router)
 
 
 @app.get("/api/health")

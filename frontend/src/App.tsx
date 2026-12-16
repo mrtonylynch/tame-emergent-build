@@ -8,7 +8,9 @@ import {
   HelpCircle,
   Settings,
   UserPlus,
+  Lightbulb,
 } from 'lucide-react';
+import { IdeaModal } from './components/IdeaModal';
 import { JwSearchCard } from './components/JwSearchCard';
 import { ReferModal } from './components/ReferModal';
 import type { LucideProps } from 'lucide-react';
@@ -51,6 +53,7 @@ export default function App() {
     return intent;
   });
   const [referOpen, setReferOpen] = useState(false);
+  const [ideaOpen, setIdeaOpen] = useState(false);
   const [autoStart, setAutoStart] = useState<{ minutes: number; nonce: number } | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
 
@@ -184,10 +187,10 @@ export default function App() {
                     Jehovah's Witnesses — meetings, study & goals
                   </h3>
                   <div className="space-y-6">
-                    <SafeSection name="JwSearchCard"><JwSearchCard /></SafeSection>
                     <SafeSection name="SpiritualGoalsCard"><SpiritualGoalsCard /></SafeSection>
                     <SafeSection name="HabitKillerCard"><HabitKillerCard today={today} /></SafeSection>
                     <SafeSection name="MeetingWorkbookCard"><MeetingWorkbookCard /></SafeSection>
+                    <SafeSection name="JwSearchCard"><JwSearchCard /></SafeSection>
                   </div>
                 </section>
                 <div className="text-center">
@@ -206,7 +209,12 @@ export default function App() {
 
       <footer className="mx-auto max-w-7xl px-4 pb-8 text-center text-xs text-ink-faint sm:px-6 lg:px-8">
         Tame — quiet the Resistance. Everything stays on this device.
+        <span className="mx-2">·</span>
+        <button data-testid="footer-share-idea-btn" onClick={() => setIdeaOpen(true)} className="inline-flex items-center gap-1 underline-offset-2 hover:text-ink-soft hover:underline">
+          <Lightbulb size={12} /> Share an idea
+        </button>
       </footer>
+      <IdeaModal open={ideaOpen} onClose={() => setIdeaOpen(false)} />
 
       <DailyBriefModal date={today} />
       <EveningReviewModal date={today} />

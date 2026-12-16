@@ -43,22 +43,40 @@ function Progress() {
   );
 }
 
-export function ReferModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function ShareOptions({ text, url, subject, copyLabel = 'Copy link', copiedMessage = 'Link copied', testPrefix = 'refer' }: {
+  text: string; url: string; subject: string; copyLabel?: string; copiedMessage?: string; testPrefix?: string;
+}) {
   const toast = useToast();
-  const { signedIn, me } = useAccount();
-  const link = me?.referral_code ? `${window.location.origin}/?ref=${me.referral_code}` : window.location.origin;
-  const text = `I've been using Tame to stop putting things off, one small step at a time. Try it: ${link}`;
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
-
-  const share = () => navigator.share({ title: 'Tame', text, url: link }).catch(() => {});
+  const share = () => navigator.share({ title: subject, text, url }).catch(() => {});
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
-      toast('Link copied');
+      toast(copiedMessage);
     } catch {
       toast('Could not copy — select the message above instead', 'amber');
     }
   };
+  return (
+    <div className="space-y-2">
+      {canShare && <Option icon={Share2} label="Share…" testId={`${testPrefix}-share-native`} onClick={share} />}
+      <Option icon={MessageCircle} label="WhatsApp" testId={`${testPrefix}-share-whatsapp`} href={`https://wa.me/?text=${encodeURIComponent(text)}`} />
+      <Option icon={MessageSquare} label="Text message" testId={`${testPrefix}-share-sms`} href={`sms:?&body=${encodeURIComponent(text)}`} />
+      <Option icon={Mail} label="Email" testId={`${testPrefix}-share-email`} href={`mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`} />
+      <Option icon={Copy} label={copyLabel} testId={`${testPrefix}-copy-${copyLabel === 'Copy link' ? 'link' : 'message'}`} onClick={copy} />
+    </div>
+  );
+}
+
+export function useShareLink() {
+  const { me } = useAccount();
+  return me?.referral_code ? `${window.location.origin}/?ref=${me.referral_code}` : window.location.origin;
+}
+
+export function ReferModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { signedIn } = useAccount();
+  const link = useShareLink();
+  const text = `I've been using Tame to stop putting things off, one small step at a time. Try it: ${link}`;
 
   return (
     <Modal open={open} onClose={onClose} title="Refer a friend" subtitle="Share Tame with someone who could use a gentler push.">
@@ -68,13 +86,7 @@ export function ReferModal({ open, onClose }: { open: boolean; onClose: () => vo
         </p>
       )}
       <p data-testid="refer-message" className="mb-4 break-words rounded-xl border border-line bg-canvas px-4 py-3 text-sm text-ink-soft">{text}</p>
-      <div className="space-y-2">
-        {canShare && <Option icon={Share2} label="Share…" testId="refer-share-native" onClick={share} />}
-        <Option icon={MessageCircle} label="WhatsApp" testId="refer-share-whatsapp" href={`https://wa.me/?text=${encodeURIComponent(text)}`} />
-        <Option icon={MessageSquare} label="Text message" testId="refer-share-sms" href={`sms:?&body=${encodeURIComponent(text)}`} />
-        <Option icon={Mail} label="Email" testId="refer-share-email" href={`mailto:?subject=${encodeURIComponent('Try Tame')}&body=${encodeURIComponent(text)}`} />
-        <Option icon={Copy} label="Copy link" testId="refer-copy-link" onClick={copy} />
-      </div>
+      <ShareOptions text={text} url={link} subject="Try Tame" />
     </Modal>
   );
 }
