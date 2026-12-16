@@ -1,88 +1,53 @@
-# Tame: jw.org Search Placement, Share the Day's Text, and Share an Idea
+# Tame: Fix the Blank Screen on Railway
 
 Tame is a calm coaching app that helps people stop putting things off, one small step at a time.
-This update moves the jw.org search, lets users share the day's text with Bible students, and lets anyone send an app idea to the owner.
+This fix makes Tame open properly when deployed to Railway, and stops it from ever showing a blank screen again.
 
 ## Who it's for
-- **Search placement and day-text sharing:** users in Jehovah's Witnesses mode, who see the "Text for the day" banner and the Jehovah's Witnesses section.
-- **Share an idea:** everyone using Tame, signed in or not.
-- **Idea emails:** the owner, at mr.tonylynch@gmail.com.
+- The owner, who deployed Tame to Railway and sees only a blank screen.
+- Everyone who opens the app, who should always see something useful, even if part of the app is down.
+
+## What was found
+- **The code in this project builds with no errors.** There are no syntax errors, half-written files or broken imports here.
+- **Supabase can't cause a crash.** Nothing in the app uses it. It is listed as an installed extra but never loaded, so missing Supabase settings make no difference.
+- **The likely cause of the blank screen.** At startup, Tame waits for the sign-in service settings from its own server before it shows anything. On Railway that server address is missing, and so are the sign-in keys. The app then waits silently for about 30 seconds and shows nothing.
+- **Railway may also have older code.** Bolt ran out of credits while updating GitHub. The copy on GitHub, which Railway deploys from, may be half-updated and differ from this working project.
 
 ## Core features and experience
-
-### 1. jw.org search moves to the bottom
-- In the expandable "Jehovah's Witnesses — goals, meetings & study" section, the "Search jw.org" box moves from the top to the bottom, below the meeting workbook card.
-- How the search works stays the same.
-
-### 2. Share the day's text with students
-- The "Text for the day" banner at the top gets a **"Share with a student"** button, next to "Read the day's text".
-- Tapping it opens a share window that works like Refer a friend:
-  - **Share…** (the device's own share menu, which lets you pick several contacts on most phones)
-  - **WhatsApp**
-  - **Text message**
-  - **Email**
-  - **Copy message** (shows "Message copied")
-- The window shows the ready-made message before sending. To share with several students, the user picks several people in the share menu or WhatsApp, or copies the message once and pastes it to each person.
-- The standard message:
-
-  > 🌻 I thought of you today and wanted to share this with you.
-  >
-  > Here's today's Bible text. It only takes a couple of minutes to read, and a few minutes with the Bible each day can bring real calm and strength to the whole day. It's a small habit that grows into something beautiful.
-  >
-  > Today's text: \<link to today's text on wol.jw.org\>
-  >
-  > I use Tame to help me keep up daily reading. Have a look if you like: \<Tame link\>
-
-- The Tame link is the user's personal referral link when they're signed in, and the plain app link when they're not.
-
-### 3. Share an idea
-- A **"Share an idea"** link sits in the page footer, available in every mode.
-- It opens a small window with:
-  - a box for the idea (required, up to 2,000 characters)
-  - an optional name
-  - an optional email, filled in automatically when the user is signed in, so the owner can reply
-- Tapping Send emails the idea to mr.tonylynch@gmail.com, from Tame. When the sender gave an email, replying to the email goes straight to them.
-- The window then shows a short thank-you: "Thank you — your idea is on its way."
-- The email to the owner contains the idea, the sender's name and email if given, the date, and which mode they use (e.g. Jehovah's Witnesses or secular).
-- Nothing from the journal is ever included.
-- Each person can send up to 3 ideas every 10 minutes, to stop spam.
+- **Never a blank screen**
+  - Tame opens straight away, whether or not the sign-in service, payments or the server can be reached.
+  - Everything that runs on the device keeps working without the server: the daily plan, journal, verses, mood check-in, focus timer, books, jw.org search and the share windows.
+  - When sign-in can't be reached, the Sign in, Upgrade, Refer progress and Share an idea options show a calm note instead: "Accounts are offline right now — everything else still works."
+- **A friendly error screen as a last resort**: if the whole page ever fails to load, a calm card says "Tame didn't load properly — your data is safe" with a Reload button, in place of a blank page.
+- **Railway-ready start**: Tame gets a production start command that serves the built app on the port Railway provides. Refreshing on pages like /sign-in or /payment/success then still works.
+- **Unused Supabase package removed**: an extra add-on Bolt installed but never used is removed. Nothing visible changes and no data is affected. It only makes the app smaller and removes a source of confusion.
+- **Getting the fix onto Railway**: the fixed code reaches GitHub through the "Save to GitHub" button in this chat. Railway then rebuilds from it. This also replaces any half-updated files Bolt left on GitHub.
 
 ## User flow
-1. **Search**: open the Jehovah's Witnesses section, scroll to the bottom and search jw.org as before.
-2. **Share the day's text**:
-   1. On the Text for the day banner, tap "Share with a student".
-   2. Pick a way to share, or copy the message.
-   3. Choose one or several students and send.
-3. **Share an idea**:
-   1. Tap "Share an idea" in the footer.
-   2. Write the idea, optionally add a name and email.
-   3. Tap Send and see the thank-you.
+1. The fixes are built here and checked with the server and sign-in switched off, to confirm the app still opens and works.
+2. The owner taps "Save to GitHub" to send the fixed code to the repository.
+3. Railway rebuilds automatically, or the owner presses Redeploy.
+4. Opening the Railway link shows Tame immediately, instead of a blank screen.
 
 ## UI/UX feel
-- Tame's existing calm style: soft borders, sage accents, lucide icons.
-- The share window matches Refer a friend exactly, so it feels familiar.
-- The sunflower emoji appears only inside the shared message text, not as an app icon.
-- The idea window is short and friendly, with no extra fields or clutter.
+- No visual changes to the main app.
+- The offline notes and the error card match Tame's calm style: soft border, plain words, sage accents and no red alarms.
 
 ## Implementation phases
 - **Phase 1 (built now)**:
-  - move the jw.org search to the bottom of the section
-  - "Share with a student" on the Text for the day banner, with all five sharing choices and the standard message
-  - the "Share an idea" footer link and window, with emails sent to mr.tonylynch@gmail.com
-- **Phase 2**:
-  - let users edit the day-text message before sending and save their own version
-  - a short list of saved student names for quick sharing
-- **Phase 3**:
-  - an owner page listing all ideas received, so they're kept in one place as well as emailed
-  - optional replies to the sender from inside Tame
+  - the app opens without waiting on sign-in or the server
+  - calm offline notes on account features
+  - the full-page error card
+  - a Railway-ready start command with page refresh support
+  - removing the unused Supabase package
+  - a check that the app works with the server and sign-in unavailable
+- **Phase 2**: get the account features (sign-in, Pro payments, referrals, coupons, Share an idea) working on Railway too. This needs a separate Railway service for Tame's server, a database, and the owner's own sign-in, payment and email accounts and keys. The keys set up here are tied to this platform and do not move to Railway.
+- **Phase 3**: a simple status page for the owner showing whether sign-in, payments and email are reachable, to make future deployment issues easy to spot.
 
 ## Assumptions
-- "Share with a student" shows only in Jehovah's Witnesses mode, like the Text for the day banner.
-- "Multiple students" is handled by the device share menu, WhatsApp's multi-pick, or copy and paste. Tame does not keep a list of students in this phase.
-- The day's text link points to today's text on the jw.org Watchtower Online Library (wol.jw.org), the same page the existing "Read the day's text" button opens. Nothing is embedded.
-- The message wording above is the standard text. It is the same for everyone in this phase.
-- Idea emails are sent by Tame's built-in email service. They arrive from Tame's sending address, not from the user's own email.
-- The owner address mr.tonylynch@gmail.com is used for now and can be changed later.
-- Ideas are not stored in the app in this phase, only emailed.
-- "Share an idea" shows in every mode.
-- The footer link uses the same calm style as the existing footer text.
+- The Railway deployment is the frontend only. Tame's server, which handles sign-in, payments, coupons and idea emails, is not running on Railway.
+- The blank screen comes from waiting on sign-in settings that Railway doesn't have, or from half-updated files on GitHub. Railway's own logs can't be seen from here. If a blank screen remains after redeploying, the next step is to look at the Railway build log together.
+- "Remove the unused Supabase package" was chosen for you. It is safe, since nothing uses it, and it can be added back any time.
+- While accounts are offline on Railway, Upgrade, referral progress, coupons and Share an idea are unavailable there. They keep working in the preview here.
+- Data already saved in each person's browser (plans, journal, check-ins) is untouched by this fix.
+- Publishing on this platform instead of Railway is an alternative that keeps every account feature working without extra setup. This plan keeps Railway, since that is where the app was deployed.
