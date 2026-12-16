@@ -1,0 +1,28 @@
+{
+  "summary": "Frontend-only test on http://localhost:3000. Onboarded with the 'Overwhelmed at home' sample profile (jw mode) and closed the modals. JW search: the card shows inside the expanded JW section. Submit is disabled when the box is empty or whitespace, and Enter with only whitespace opens nothing. 'patience in trials' + Search opened a real popup at exactly https://www.jw.org/en/search/?q=patience+in+trials. Enter also works, and special characters are encoded ('faith & love?' -> ?q=faith+%26+love%3F). Pricing modal shows Starter $0 / forever and Forward Motion Pro $4.99 / month, with no $12. Refer: refer-friend-btn opens the modal and the refer-message text matches exactly with location.origin. The WhatsApp, SMS and email hrefs contain the correctly encoded message, and the email subject is 'Try Tame'. Copy link shows the 'Link copied' toast and the clipboard holds the full message. refer-share-native is hidden when navigator.share is missing. With navigator.share mocked it shows and calls share with {title, text, url}. Secular mode (set in Settings > 'Behavioral science only'): the JW toggle and jw-search-card are gone, and the Refer button and modal still work. Regression: all 5 mood-checkin-* buttons work, there are 0 section-error-* cards and no app page errors. One issue found: the header overflows horizontally on mobile and tablet.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "App header (mobile/tablet)", "issue": "The header row does not wrap or scroll. At 390px wide the document is 762px wide: refer-friend-btn sits at x=375-453 (mostly off-screen) and Settings at x=728-762, fully off-screen. At 768px wide it is 936px. The new Refer button adds to an overflow that already existed. The whole page scrolls sideways on phones.", "selector": "header, [data-testid=refer-friend-btn], button[aria-label=Settings]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Header at 768px", "issues": ["The labels 'Refer a friend' and 'I Failed - Help' wrap onto 2-3 lines and look cramped."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix header overflow below about 1024px. Options: hide more labels (icon-only), move secondary actions such as Onboarding Wizard, Clutter Triage, Pricing and Refer into an overflow menu, or allow flex-wrap. Make sure refer-friend-btn and Settings are reachable at 390px with no horizontal page scroll."
+  ],
+  "critical_code_review_comments": [
+    "JwSearchCard: encodeURIComponent followed by %20 -> '+' is correct. The trim and disabled guards work. 'noopener' is fine.",
+    "ReferModal: canShare is computed during render, which is fine. Share errors are swallowed when the user cancels, which is acceptable. Copy has a fallback toast for when the clipboard fails.",
+    "The Pricing modal title is 'Tame SaaS plans' (the header button says 'SaaS Pricing'). The prices are correct."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "95%"},
+  "seed_data_creation": "No seed data. Only the browser localStorage was used (cleared, then filled with a sample profile).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Onboard with: button 'Load sample profile' -> text 'Overwhelmed at home' -> button 'Create my plan', then close modals with div.fixed.inset-0.z-50 button[aria-label=Close]. To expand the JW section, click the button whose name matches /Jehovah's Witnesses — goals/. To switch to secular: button[aria-label=Settings] -> text 'Behavioral science only'. A real popup can be caught with context.expect_page. navigator.share is missing in headless Chromium; mock it with add_init_script."
+}

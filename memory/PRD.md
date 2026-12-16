@@ -17,3 +17,8 @@
 - P1 Own coaching wording for Heavy/Foggy/Steady
 - P2 Show morning mood with journal tone in pattern/history views
 - Minor: ReadingShelf updates state during render (console warning)
+## Done (2026-12-16) — jw.org search, $4.99 Pro, Refer a friend
+- JwSearchCard in JW section opens jw.org/en/search/?q=term+with+plus; Pro price $4.99/month (display only, no real payments); Refer a friend modal (native share, WhatsApp, SMS, email, copy link). Header made mobile-safe (icon-only buttons, Settings pinned). Tested (iteration_2).
+## Next
+- Phase 2: jw.org search language choice + recent searches
+- Phase 3: personal referral links with join counts
