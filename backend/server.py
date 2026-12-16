@@ -20,6 +20,7 @@ except ModuleNotFoundError:
 @asynccontextmanager
 async def lifespan(_app):
     await billing.on_startup()
+    await ideas.on_startup()
     yield
 
 

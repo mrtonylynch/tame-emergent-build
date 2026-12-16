@@ -184,7 +184,7 @@ export default function App() {
               <div className="space-y-6">
                 <section>
                   <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-sage-700">
-                    Jehovah's Witnesses — meetings, study & goals
+                    Jehovah's Witnesses — goals, meetings &amp; study
                   </h3>
                   <div className="space-y-6">
                     <SafeSection name="SpiritualGoalsCard"><SpiritualGoalsCard /></SafeSection>
@@ -210,7 +210,7 @@ export default function App() {
       <footer className="mx-auto max-w-7xl px-4 pb-8 text-center text-xs text-ink-faint sm:px-6 lg:px-8">
         Tame — quiet the Resistance. Everything stays on this device.
         <span className="mx-2">·</span>
-        <button data-testid="footer-share-idea-btn" onClick={() => setIdeaOpen(true)} className="inline-flex items-center gap-1 underline-offset-2 hover:text-ink-soft hover:underline">
+        <button data-testid="footer-share-idea-btn" onClick={() => setIdeaOpen(true)} className="inline-flex items-center gap-1 font-semibold text-sage-700 underline-offset-2 hover:text-sage-900 hover:underline">
           <Lightbulb size={12} /> Share an idea
         </button>
       </footer>

@@ -1,0 +1,36 @@
+{
+  "summary": "Iteration 4 tested: JW section order with jw-search-card last, the 'Share with a student' day-text modal, Refer-a-friend after the shared ShareOptions refactor, the footer 'Share an idea' modal and POST /api/ideas. Backend: 11/11 pytest passed. That covers 422 validation (missing/empty/too long idea, bad or missing mode, name over 80), 400 for a whitespace-only idea and for a bad email, a 429 rate limit for both the IP key (seeded docs, no email sent, and a 429 adds no new send row) and the user key, and one real signed-in send whose extra to/subject/html fields were ignored. Frontend: all requested flows pass signed out and signed in (Clerk ticket, member.test). The day-text message matches the spec exactly: plain origin when signed out, /?ref=4yI9JwDR when signed in. The WhatsApp link decodes to exactly the message; the SMS and mailto links carry the encoded text. Copy gives the 'Message copied' toast and the clipboard holds the exact message. The native share option is hidden because headless Chromium has no navigator.share. daytext-share-btn is absent in secular mode. The footer idea button shows in JW and secular modes. Real emails sent by this agent: 2 (1 API, 1 UI), so the total including the main agent's is 3.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/ideas", "issue": "_sender_key trusts the first X-Forwarded-For value, which the client controls. The test proved it: a custom XFF header picked the rate-limit key. A signed-out attacker can send a different XFF on every request and get past the 3-per-10-min limit, spamming the owner inbox and using email credits. Fix: key on the right-most/ingress-appended IP (or request.client.host behind a trusted proxy count), or add a global cap per window."},
+      {"endpoint": "POST /api/ideas", "issue": "idea_sends has no TTL index, only _id. The collection grows without limit and count_documents does a full scan. Add a TTL index on 'at' (e.g. expireAfterSeconds=3600) and an index on key+at."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Footer", "issues": ["The footer text and the 'Share an idea' link use text-ink-faint on a cream background. Contrast is low and the link is easy to miss."]},
+      {"screen": "JW expandable section", "issues": ["The toggle says 'goals, meetings & study' but the heading inside says 'meetings, study & goals'. Small wording mismatch."]},
+      {"screen": "IdeaModal", "issues": ["With an email like 'notanemail', the browser's own type=email check blocks submit with a native tooltip, not idea-error. Only addresses that pass the browser check but fail the backend regex (e.g. 'a@b') show idea-error. Acceptable, but the error style is inconsistent."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_ideas.py", "/app/test_reports/pytest/pytest_ideas.xml"],
+  "action_items": [
+    "Harden the /api/ideas rate-limit key so a client-supplied X-Forwarded-For cannot bypass it (consider a global per-window cap too)",
+    "Add a TTL index on idea_sends.at and an index on key+at",
+    "Optional: raise the footer link contrast and make the JW section toggle and heading wording match"
+  ],
+  "critical_code_review_comments": [
+    "ideas.py records the send in idea_sends before send_email. If the provider fails (502/503), the attempt still counts toward the user's limit. Minor, but users may get a 429 after failures.",
+    "ShareOptions builds the copy testid with copyLabel === 'Copy link' ? 'link' : 'message'. This is fragile; pass the testid suffix explicitly.",
+    "The email template escapes all user input and uses only a mailto link, so it passes email_guard. It contains no journal data."
+  ],
+  "updated_files": ["/app/backend/tests/test_ideas.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "None kept. Rate-limit docs inserted into idea_sends were deleted by _id. 2 genuine idea_sends rows remain from the real sends: key user:<member.test id> and ip:<browser ip>.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "test_ideas.py contains ONE real email send (TestIdeaRealSend). Deselect it on reruns (-k 'not RealSend') to avoid emailing the owner. Rate-limit tests seed idea_sends with a custom X-Forwarded-For IP. Use http://localhost:3000 for UI; sign in by Clerk ticket with member.test+clerk_test@example.com (referral_code 4yI9JwDR). Mode switch: Settings (aria-label=Settings) -> 'Behavioral science only' / \"Jehovah's Witness\"."
+}

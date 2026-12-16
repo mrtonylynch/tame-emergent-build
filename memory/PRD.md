@@ -29,3 +29,9 @@
 - Phase 2: journal prompts per mode, weekly look-back, referral thank-you
 - Phase 3: encrypted journal sync, yearly pricing, owner reports
 - Note: coupon end dates are re-checked when Stripe sends the upcoming-invoice event
+## Done (2026-12-16) — Search placement, share day's text, share an idea
+- jw.org search moved to bottom of JW section; "Share with a student" on Text for the day banner (share menu, WhatsApp, SMS, email, copy) with standard message + personal Tame link.
+- Footer "Share an idea" → POST /api/ideas emails IDEAS_INBOX (mr.tonylynch@gmail.com) via Emergent managed email (from "Tame"); 3 per 10 min per person + 30 global cap; sender email shown as mailto link (reply-to can't be user input). Tested iteration_4.
+## Next
+- Phase 2: editable/saved day-text message, saved student names
+- Phase 3: owner ideas inbox page, in-app replies

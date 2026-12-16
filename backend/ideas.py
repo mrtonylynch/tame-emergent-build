@@ -19,7 +19,13 @@ except ModuleNotFoundError:
 
 router = APIRouter(prefix="/api")
 OWNER_INBOX = os.environ["IDEAS_INBOX"]
-LIMIT, WINDOW = 3, timedelta(minutes=10)
+LIMIT, GLOBAL_LIMIT, WINDOW = 3, 30, timedelta(minutes=10)
+TRUSTED_PROXIES = 2
+
+
+async def on_startup():
+    await db.idea_sends.create_index("at", expireAfterSeconds=3600)
+    await db.idea_sends.create_index([("key", 1), ("at", 1)])
 EMAIL_RE = re.compile(r"^[^@\s<>\"']+@[^@\s<>\"']+\.[a-z]{2,}$", re.I)
 MODES = {"jw": "Jehovah's Witnesses", "bible": "Bible", "jw_tips": "JW practical tips", "secular": "Secular"}
 
@@ -38,7 +44,9 @@ def _sender_key(request: Request) -> str:
             return "user:" + verify_session_token(auth[7:])["sub"]
         except HTTPException:
             pass
-    ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (request.client.host if request.client else "")
+    # Ingress chain appends: <client>, <edge proxy>, <load balancer>; anything before is client-supplied.
+    hops = [h.strip() for h in request.headers.get("x-forwarded-for", "").split(",") if h.strip()]
+    ip = hops[-TRUSTED_PROXIES - 1] if len(hops) > TRUSTED_PROXIES else (request.client.host if request.client else "")
     return "ip:" + ip
 
 
@@ -57,7 +65,8 @@ async def share_idea(req: IdeaRequest, request: Request):
         raise HTTPException(400, "That email address doesn't look right")
     key, now = _sender_key(request), datetime.now(timezone.utc)
     recent = await db.idea_sends.count_documents({"key": key, "at": {"$gte": now - WINDOW}})
-    if recent >= LIMIT:
+    total = await db.idea_sends.count_documents({"at": {"$gte": now - WINDOW}})
+    if recent >= LIMIT or total >= GLOBAL_LIMIT:
         raise HTTPException(429, "You've shared a few ideas already — please try again in a few minutes")
     await db.idea_sends.insert_one({"key": key, "at": now})
 
