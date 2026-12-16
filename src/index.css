@@ -1,0 +1,445 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme tokens. Six user-selectable palettes; `data-palette` on <html>
+   switches them live. Sand is the default. */
+:root,
+[data-palette='sand'] {
+  --c-canvas: 250 247 242;
+  --c-ink: 45 42 38;
+  --c-ink-soft: 92 86 78;
+  --c-ink-faint: 163 156 145;
+  --c-line: 231 226 217;
+  --c-card: 255 255 255;
+  --c-sage-50: 243 245 240;
+  --c-sage-100: 229 234 224;
+  --c-sage-200: 217 226 210;
+  --c-sage-300: 188 205 178;
+  --c-sage-400: 147 171 134;
+  --c-sage-500: 122 145 107;
+  --c-sage-600: 102 121 92;
+  --c-sage-700: 82 99 74;
+  --c-sage-800: 67 82 60;
+  --c-sage-900: 54 66 50;
+  --c-clay-50: 250 245 239;
+  --c-clay-100: 246 238 228;
+  --c-clay-200: 235 220 200;
+  --c-clay-300: 221 196 162;
+  --c-clay-400: 201 162 118;
+  --c-clay-500: 169 131 95;
+  --c-clay-600: 138 106 75;
+  --c-clay-700: 122 92 63;
+  --c-clay-800: 95 72 50;
+  --c-clay-900: 74 56 39;
+}
+
+[data-palette='moss'] {
+  --c-canvas: 245 244 242;
+  --c-ink: 38 34 31;
+  --c-ink-soft: 90 84 78;
+  --c-ink-faint: 162 155 148;
+  --c-line: 229 225 220;
+  --c-card: 252 252 251;
+  --c-sage-50: 235 240 235;
+  --c-sage-100: 223 231 223;
+  --c-sage-200: 213 223 214;
+  --c-sage-300: 186 200 188;
+  --c-sage-400: 141 160 145;
+  --c-sage-500: 110 130 115;
+  --c-sage-600: 78 96 82;
+  --c-sage-700: 66 82 70;
+  --c-sage-800: 58 72 62;
+  --c-sage-900: 48 60 52;
+  --c-clay-50: 241 241 237;
+  --c-clay-100: 236 236 230;
+  --c-clay-200: 226 226 218;
+  --c-clay-300: 208 208 198;
+  --c-clay-400: 178 180 168;
+  --c-clay-500: 138 143 132;
+  --c-clay-600: 118 123 112;
+  --c-clay-700: 95 100 89;
+  --c-clay-800: 82 87 77;
+  --c-clay-900: 68 73 64;
+}
+
+[data-palette='eucalyptus'] {
+  --c-canvas: 244 247 248;
+  --c-ink: 38 50 59;
+  --c-ink-soft: 82 98 109;
+  --c-ink-faint: 147 164 173;
+  --c-line: 223 231 234;
+  --c-card: 255 255 255;
+  --c-sage-50: 233 240 237;
+  --c-sage-100: 219 231 226;
+  --c-sage-200: 210 225 218;
+  --c-sage-300: 184 205 196;
+  --c-sage-400: 138 168 156;
+  --c-sage-500: 106 143 130;
+  --c-sage-600: 82 125 112;
+  --c-sage-700: 70 109 97;
+  --c-sage-800: 62 97 87;
+  --c-sage-900: 51 81 73;
+  --c-clay-50: 238 243 247;
+  --c-clay-100: 228 237 244;
+  --c-clay-200: 214 227 237;
+  --c-clay-300: 190 211 226;
+  --c-clay-400: 154 183 203;
+  --c-clay-500: 122 147 168;
+  --c-clay-600: 104 128 149;
+  --c-clay-700: 85 112 138;
+  --c-clay-800: 74 98 121;
+  --c-clay-900: 62 84 105;
+}
+
+[data-palette='navy'] {
+  --c-canvas: 234 238 244;
+  --c-ink: 30 39 51;
+  --c-ink-soft: 71 85 99;
+  --c-ink-faint: 136 152 168;
+  --c-line: 214 223 233;
+  --c-card: 248 250 252;
+  --c-sage-50: 232 239 244;
+  --c-sage-100: 216 229 238;
+  --c-sage-200: 200 217 231;
+  --c-sage-300: 173 199 218;
+  --c-sage-400: 122 158 184;
+  --c-sage-500: 88 131 162;
+  --c-sage-600: 58 98 128;
+  --c-sage-700: 51 86 112;
+  --c-sage-800: 44 74 97;
+  --c-sage-900: 37 62 82;
+  --c-clay-50: 248 243 235;
+  --c-clay-100: 243 234 219;
+  --c-clay-200: 236 221 195;
+  --c-clay-300: 225 200 158;
+  --c-clay-400: 205 165 104;
+  --c-clay-500: 181 138 74;
+  --c-clay-600: 153 114 61;
+  --c-clay-700: 129 96 53;
+  --c-clay-800: 105 79 46;
+  --c-clay-900: 82 62 39;
+}
+
+[data-palette='forest'] {
+  --c-canvas: 236 238 233;
+  --c-ink: 33 40 33;
+  --c-ink-soft: 78 89 78;
+  --c-ink-faint: 141 152 140;
+  --c-line: 217 222 214;
+  --c-card: 250 251 249;
+  --c-sage-50: 233 239 232;
+  --c-sage-100: 218 229 217;
+  --c-sage-200: 203 218 202;
+  --c-sage-300: 178 200 178;
+  --c-sage-400: 128 160 128;
+  --c-sage-500: 94 130 95;
+  --c-sage-600: 62 100 64;
+  --c-sage-700: 54 87 56;
+  --c-sage-800: 47 75 49;
+  --c-sage-900: 39 62 41;
+  --c-clay-50: 247 242 237;
+  --c-clay-100: 241 233 224;
+  --c-clay-200: 232 219 203;
+  --c-clay-300: 217 196 170;
+  --c-clay-400: 193 159 116;
+  --c-clay-500: 170 133 88;
+  --c-clay-600: 144 108 68;
+  --c-clay-700: 121 90 57;
+  --c-clay-800: 99 74 48;
+  --c-clay-900: 78 59 40;
+}
+
+[data-palette='charcoal'] {
+  --c-canvas: 235 237 238;
+  --c-ink: 34 38 42;
+  --c-ink-soft: 80 87 94;
+  --c-ink-faint: 144 152 160;
+  --c-line: 216 220 224;
+  --c-card: 250 251 252;
+  --c-sage-50: 231 237 241;
+  --c-sage-100: 214 226 234;
+  --c-sage-200: 197 213 224;
+  --c-sage-300: 169 195 211;
+  --c-sage-400: 116 155 180;
+  --c-sage-500: 82 127 156;
+  --c-sage-600: 54 99 128;
+  --c-sage-700: 48 88 113;
+  --c-sage-800: 42 77 99;
+  --c-sage-900: 36 65 84;
+  --c-clay-50: 247 243 236;
+  --c-clay-100: 242 235 222;
+  --c-clay-200: 234 222 199;
+  --c-clay-300: 222 199 163;
+  --c-clay-400: 199 158 100;
+  --c-clay-500: 176 135 74;
+  --c-clay-600: 148 110 62;
+  --c-clay-700: 124 92 54;
+  --c-clay-800: 101 75 47;
+  --c-clay-900: 79 60 39;
+}
+
+/* Dark appearance: a true dark token set per palette, applied when
+   data-appearance="dark" (set directly or via System). Card surfaces lift,
+   lines stay subtle, accent ramps stay readable at 600/700 strengths. */
+
+[data-appearance='dark'][data-palette='sand'],
+[data-appearance='dark']:not([data-palette]) {
+  --c-canvas: 28 27 24;
+  --c-ink: 233 228 220;
+  --c-ink-soft: 176 168 156;
+  --c-ink-faint: 122 115 105;
+  --c-line: 58 55 49;
+  --c-card: 40 38 34;
+  --c-sage-50: 44 47 40;
+  --c-sage-100: 53 58 48;
+  --c-sage-200: 66 73 60;
+  --c-sage-300: 92 102 82;
+  --c-sage-400: 122 136 106;
+  --c-sage-500: 148 163 128;
+  --c-sage-600: 168 183 149;
+  --c-sage-700: 189 202 172;
+  --c-sage-800: 208 218 193;
+  --c-sage-900: 226 233 212;
+  --c-clay-50: 48 44 39;
+  --c-clay-100: 57 52 45;
+  --c-clay-200: 71 64 55;
+  --c-clay-300: 97 88 74;
+  --c-clay-400: 134 122 102;
+  --c-clay-500: 163 150 128;
+  --c-clay-600: 187 175 155;
+  --c-clay-700: 203 193 176;
+  --c-clay-800: 217 209 196;
+  --c-clay-900: 230 224 214;
+}
+
+[data-appearance='dark'][data-palette='moss'] {
+  --c-canvas: 25 26 25;
+  --c-ink: 230 228 225;
+  --c-ink-soft: 170 168 164;
+  --c-ink-faint: 118 116 112;
+  --c-line: 55 56 54;
+  --c-card: 37 38 37;
+  --c-sage-50: 41 45 42;
+  --c-sage-100: 50 55 51;
+  --c-sage-200: 62 68 63;
+  --c-sage-300: 87 96 89;
+  --c-sage-400: 118 130 121;
+  --c-sage-500: 143 156 146;
+  --c-sage-600: 165 177 167;
+  --c-sage-700: 185 195 187;
+  --c-sage-800: 203 211 205;
+  --c-sage-900: 220 226 222;
+  --c-clay-50: 44 44 42;
+  --c-clay-100: 52 52 50;
+  --c-clay-200: 65 65 62;
+  --c-clay-300: 89 89 85;
+  --c-clay-400: 124 124 118;
+  --c-clay-500: 152 152 145;
+  --c-clay-600: 175 175 169;
+  --c-clay-700: 192 192 187;
+  --c-clay-800: 207 207 203;
+  --c-clay-900: 221 221 217;
+}
+
+[data-appearance='dark'][data-palette='eucalyptus'] {
+  --c-canvas: 24 28 30;
+  --c-ink: 226 232 235;
+  --c-ink-soft: 164 175 181;
+  --c-ink-faint: 113 124 131;
+  --c-line: 53 60 64;
+  --c-card: 35 41 44;
+  --c-sage-50: 39 47 46;
+  --c-sage-100: 47 57 56;
+  --c-sage-200: 59 71 69;
+  --c-sage-300: 83 99 96;
+  --c-sage-400: 114 135 130;
+  --c-sage-500: 139 162 156;
+  --c-sage-600: 161 182 176;
+  --c-sage-700: 180 198 193;
+  --c-sage-800: 197 212 208;
+  --c-sage-900: 214 225 221;
+  --c-clay-50: 39 46 52;
+  --c-clay-100: 47 55 62;
+  --c-clay-200: 60 70 78;
+  --c-clay-300: 85 98 109;
+  --c-clay-400: 119 136 149;
+  --c-clay-500: 145 162 175;
+  --c-clay-600: 168 183 194;
+  --c-clay-700: 187 199 209;
+  --c-clay-800: 203 213 221;
+  --c-clay-900: 218 226 232;
+}
+
+[data-appearance='dark'][data-palette='navy'] {
+  --c-canvas: 20 26 35;
+  --c-ink: 224 231 240;
+  --c-ink-soft: 158 170 186;
+  --c-ink-faint: 106 119 136;
+  --c-line: 48 57 70;
+  --c-card: 30 38 49;
+  --c-sage-50: 36 45 57;
+  --c-sage-100: 44 54 68;
+  --c-sage-200: 56 68 84;
+  --c-sage-300: 80 96 116;
+  --c-sage-400: 112 134 158;
+  --c-sage-500: 138 160 184;
+  --c-sage-600: 162 182 204;
+  --c-sage-700: 182 199 218;
+  --c-sage-800: 199 213 229;
+  --c-sage-900: 215 226 239;
+  --c-clay-50: 46 42 36;
+  --c-clay-100: 55 50 43;
+  --c-clay-200: 69 63 53;
+  --c-clay-300: 95 87 73;
+  --c-clay-400: 132 121 101;
+  --c-clay-500: 161 149 127;
+  --c-clay-600: 185 174 155;
+  --c-clay-700: 202 193 177;
+  --c-clay-800: 216 209 197;
+  --c-clay-900: 229 224 215;
+}
+
+[data-appearance='dark'][data-palette='forest'] {
+  --c-canvas: 23 27 23;
+  --c-ink: 227 231 226;
+  --c-ink-soft: 163 171 162;
+  --c-ink-faint: 110 118 110;
+  --c-line: 51 58 51;
+  --c-card: 33 39 33;
+  --c-sage-50: 38 45 38;
+  --c-sage-100: 46 54 46;
+  --c-sage-200: 58 68 58;
+  --c-sage-300: 82 95 82;
+  --c-sage-400: 114 130 114;
+  --c-sage-500: 140 156 140;
+  --c-sage-600: 163 178 163;
+  --c-sage-700: 183 196 183;
+  --c-sage-800: 200 211 200;
+  --c-sage-900: 216 224 216;
+  --c-clay-50: 45 42 38;
+  --c-clay-100: 54 50 45;
+  --c-clay-200: 67 62 56;
+  --c-clay-300: 92 85 76;
+  --c-clay-400: 128 118 104;
+  --c-clay-500: 156 146 130;
+  --c-clay-600: 180 171 156;
+  --c-clay-700: 198 191 179;
+  --c-clay-800: 213 208 199;
+  --c-clay-900: 227 223 217;
+}
+
+[data-appearance='dark'][data-palette='charcoal'] {
+  --c-canvas: 25 27 29;
+  --c-ink: 228 231 234;
+  --c-ink-soft: 166 172 178;
+  --c-ink-faint: 112 119 126;
+  --c-line: 54 58 62;
+  --c-card: 36 39 42;
+  --c-sage-50: 37 43 48;
+  --c-sage-100: 46 53 59;
+  --c-sage-200: 58 67 74;
+  --c-sage-300: 82 94 103;
+  --c-sage-400: 114 130 143;
+  --c-sage-500: 140 158 172;
+  --c-sage-600: 164 180 193;
+  --c-sage-700: 184 197 208;
+  --c-sage-800: 201 212 221;
+  --c-sage-900: 217 225 232;
+  --c-clay-50: 46 43 38;
+  --c-clay-100: 55 51 45;
+  --c-clay-200: 69 64 56;
+  --c-clay-300: 94 88 78;
+  --c-clay-400: 130 121 106;
+  --c-clay-500: 158 149 134;
+  --c-clay-600: 182 174 160;
+  --c-clay-700: 200 194 183;
+  --c-clay-800: 215 210 202;
+  --c-clay-900: 228 224 218;
+}
+
+::selection {
+  background: rgb(var(--c-sage-200));
+  color: rgb(var(--c-sage-900));
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  @apply bg-canvas text-ink font-sans;
+}
+
+input[type='range'] {
+  @apply h-2 w-full cursor-pointer appearance-none rounded-full bg-line;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 1.25rem;
+  width: 1.25rem;
+  border-radius: 9999px;
+  border: 2px solid rgb(var(--c-card));
+  background: rgb(var(--c-sage-500));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+input[type='range']::-moz-range-thumb {
+  height: 1.25rem;
+  width: 1.25rem;
+  border-radius: 9999px;
+  border: 2px solid rgb(var(--c-card));
+  background: rgb(var(--c-sage-500));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.text-fade-sweep {
+  /* Headline gradient fill: reads light-to-dark in dark appearance,
+     dark-to-green in light, because every token flips with the theme. */
+  background-image: linear-gradient(
+    to right,
+    rgb(var(--c-ink)),
+    rgb(var(--c-sage-600))
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.35s ease-out both;
+}
+
+@keyframes overlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-overlay-in {
+  animation: overlayIn 0.2s ease-out both;
+}
+
+textarea,
+input,
+select,
+button {
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
