@@ -60,7 +60,7 @@ function Switch({ on, onChange, testId }: { on: boolean; onChange: () => void; t
   return (
     <button role="switch" aria-checked={on} onClick={onChange} data-testid={testId}
       className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${on ? 'bg-sage-600' : 'bg-line'}`}>
-      <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5' : 'translate-x-0.5'}`} />
+      <span className={`absolute left-0 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5' : 'translate-x-0.5'}`} />
     </button>
   );
 }

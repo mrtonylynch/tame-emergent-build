@@ -1,0 +1,46 @@
+{
+  "summary": "Iteration 3: full backend and frontend test on the public preview URL. Backend: a 14-test pytest suite covers Clerk auth, checkout, coupons, the referral ladder and the webhook; all 14 pass after one fix. Frontend: Playwright tests covered every flow in the briefing, including a REAL Stripe sandbox payment end to end. Flow: ?ref capture -> ticket sign-in -> referral claimed -> Upgrade -> checkout.stripe.com ($4.99, Sandbox) -> paid with 4242 -> /payment/success shows payment-status-paid -> Pro badge -> Manage subscription -> cancel and resume both work against Stripe -> coupon applied from Manage ($2.49, and the discount is synced to the Stripe subscription). The referrer's price then dropped to $3.99 with the friend's first name shown. The journal works fully: intro, nudge, history search/tone/date filters, single delete, passcode lock (AES-GCM vault with blank text in tame:v1), lock now, wrong and right passcode, reload, encrypted backup and restore (wrong passcode is rejected), delete all, turning the lock off. Journal text never appears in any /api request. Found and fixed 1 CRITICAL backend bug (checkout always returned 400 on the preview URL) and 2 UI bugs (modal overlay trapped inside the journal card; the coupon switch knob sat outside its track).",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/billing/checkout", "issue": "FIXED BY TESTER. Every real request through the preview ingress returned 400 'Invalid origin_url', so nobody could upgrade. Cause: the code compared the origin_url hostname with request.url.hostname, and behind the ingress the Host header is the internal '<id>.cluster-7.preview.emergentcf.cloud'. The public host only arrives in X-Forwarded-Host. Fix in billing.py: also accept the hostname from X-Forwarded-Host. Retested: checkout now works from the browser and from pytest.", "priority": "CRITICAL"}
+    ],
+    "minor": [
+      {"endpoint": "mark_paid / _set_cancel (billing.py)", "issue": "current_period_end is only written by the customer.subscription.updated webhook. Straight after payment, the Manage panel shows 'Renews: Monthly', and after cancel it showed 'Ends on: Monthly' until the webhook arrived. Fix: in mark_paid, retrieve the subscription and store period_end(sub). In _set_cancel, store period_end(sub) from the modify response."},
+      {"endpoint": "charge.refunded webhook", "issue": "This handler matches on payment_transactions.stripe_payment_intent_id, but that field is never written (subscription checkouts have no payment_intent on the session). A refund will therefore never update the record. Store the invoice's payment_intent/charge in mark_paid, or match on customer or subscription instead."},
+      {"endpoint": "validate_coupon / checkout", "issue": "The coupon is saved on the user (and counts toward max_uses) before checkout completes. Abandoned checkouts therefore use up slots on limited codes. This is acceptable but worth noting."},
+      {"endpoint": "paying_friends", "issue": "Only 'active' and 'trialing' count as paying friends, while LIVE_SUBS includes past_due. A friend in past_due drops off the referrer's discount right away. This is probably intended; confirm."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Modal (components/ui.tsx)", "issue": "FIXED BY TESTER. The JournalCard parent has .animate-fade-up (animation-fill-mode both keeps a transform), so the fixed overlay of modals opened inside the card (Journal history, Journal privacy) was confined to the card. The backdrop covered only the card, and the modal title could slide under the sticky header. Fix: Modal now renders through createPortal(document.body). Retested: the overlay is 1920x1080 under BODY, and the pricing, refer, history and privacy modals plus the onboarding modal close all still work.", "selector": "div.fixed.inset-0.z-50", "priority": "HIGH"},
+      {"component": "OwnerCoupons Switch", "issue": "FIXED BY TESTER. The absolute knob had no left-0, so with translate-x-5 it sat outside the track. Added left-0.", "selector": "[data-testid^=coupon-toggle-]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Journal history + Owner coupons", "issues": ["The date filters (journal-date-from/to) and coupon-end-date-input use the browser's native date picker (mm/dd/yyyy) instead of a styled calendar. This is minor."]},
+      {"screen": "Refer modal", "issues": ["The referral-slot testids are 0-indexed (referral-slot-0..4), not 1..5. Not a bug; noted for future tests."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_billing.py", "/app/backend/tests/conftest.py", "/app/test_reports/pytest/pytest_billing.xml"],
+  "action_items": [
+    "Review and keep the tester's fixes: billing.py origin check now also accepts X-Forwarded-Host; Modal in ui.tsx now uses a portal; OwnerCoupons Switch knob now has left-0.",
+    "Store current_period_end in mark_paid and _set_cancel so Manage never shows 'Renews/Ends on: Monthly'.",
+    "Make charge.refunded match records you actually store (stripe_payment_intent_id is never written)."
+  ],
+  "critical_code_review_comments": [
+    "billing.py checkout origin check: never compare with request.url.hostname behind the Emergent ingress. Use X-Forwarded-Host (now fixed).",
+    "persistTexts in vault.ts uses `e.text || cache[e.id]`. If a user clears an entry's text to empty while the lock is on, the old text is kept in the vault. This is an edge case.",
+    "The auto-lock logic (visibilitychange + a 5 minute timer, plus a check on return) looks correct by code review. It was not run, because waiting 5 minutes was not practical.",
+    "The journal never hits the network: verified, only /api/clerk/config, /me, /referrals/claim, /billing/* and /billing/checkout calls were seen, and none contained journal text.",
+    "No sk_/whsec_ strings in the frontend. STRIPE_API_KEY and sk_test_emergent are absent from the backend. The webhook rejects made-up and non-JSON bodies with 400. The status route returns only session_id, status and payment_status, and an unknown session returns 404. A record set to refunded keeps returning refunded, so it is not re-fulfilled."
+  ],
+  "updated_files": ["/app/backend/billing.py", "/app/frontend/src/components/ui.tsx", "/app/frontend/src/pages/OwnerCoupons.tsx", "/app/backend/tests/conftest.py", "/app/backend/tests/test_billing.py", "/app/memory/test_credentials.md"],
+  "success_rate": {"backend": "100% (14/14) after the origin fix; before it, 4/14 failed", "frontend": "~97%. All flows pass; 2 UI bugs fixed; minor display issue with period end"},
+  "test_credentials": "See /app/memory/test_credentials.md (owner.test admin, member.test, pay.flow real sandbox Pro, ladder.a/b referrers, ladder.f0-f5 friends).",
+  "seed_data_creation": "Clerk dev users are listed in test_credentials.md and were kept. pay.flow has a real Stripe sandbox subscription (sub_1UnOj8...) and its payment_transactions record. Temporary TEST_ coupons were deleted by code. The pytest ladder resets the friends' fields after it runs. Note: git diff shows frontend/package-lock.json deleted. The tester did NOT do this.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use the public preview URL; it works with no Cloudflare block. Do not use waits on 'networkidle' (Vite/Clerk keep connections open); use domcontentloaded. Sign in: open /sign-in, wait for window.Clerk.loaded, call signIn.create({strategy:'ticket'}) then setActive. Get tickets with /tmp/tickets.py, or recreate them with the conftest helpers (get_or_create_user, bapi('/sign_in_tokens')). Stripe checkout: click the 'Card' radio, then fill #cardNumber, #cardExpiry, #cardCvc, #billingName, #billingAddressLine1, #billingLocality, #billingPostalCode, select #billingAdministrativeArea=CA, and submit with [data-testid=hosted-payment-submit-button]. Webhooks DO reach the preview. Run pytest with: cd /app/backend/tests && python -m pytest . -p no:xdist -o addopts=''.",
+  "rca of the issue": "Checkout 400: the ingress rewrites Host to an internal cluster host and passes the public host in X-Forwarded-Host. The origin_url check used request.url.hostname, which is built from Host, so the check failed for every browser request. Reproduced with pytest and a temporary debug log, then fixed. Modal confinement: the CSS animation with fill-mode both leaves a transform on .animate-fade-up, and a transformed ancestor becomes the containing block for position:fixed children. Fixed with a portal."
+}

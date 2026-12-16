@@ -22,3 +22,10 @@
 ## Next
 - Phase 2: jw.org search language choice + recent searches
 - Phase 3: personal referral links with join counts
+## Done (2026-12-16) — Verse search links, private journal, real Pro billing, referrals, coupons
+- Verse "Search on jw.org" links; journal intro (The Artist's Way/Blinkist), nudge, searchable history (word/tone/date), optional AES-GCM passcode lock with auto-lock, encrypted backup/restore, deletes. Journal stays on device.
+- Clerk sign-in (email+password, Google) for paying; Stripe sandbox subscription $4.99/mo (backend/billing.py); referral links (?ref=) with $1/paying friend ladder to free; owner coupons page /owner/coupons (ADMIN_EMAIL=mr.tonylynch@gmail.com); manage subscription (cancel/resume/coupon). Tested iteration_3 (14/14 backend, full Stripe e2e).
+## Next
+- Phase 2: journal prompts per mode, weekly look-back, referral thank-you
+- Phase 3: encrypted journal sync, yearly pricing, owner reports
+- Note: coupon end dates are re-checked when Stripe sends the upcoming-invoice event

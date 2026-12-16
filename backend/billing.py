@@ -302,7 +302,9 @@ class CheckoutRequest(BaseModel):
 
 @router.post("/billing/checkout")
 async def checkout(req: CheckoutRequest, request: Request, member: dict = Depends(current_member)):
-    if urlparse(req.origin_url).hostname != request.url.hostname:
+    allowed = {request.url.hostname} | {h.split(",")[0].strip().split(":")[0]
+                                        for h in [request.headers.get("x-forwarded-host", "")] if h}
+    if urlparse(req.origin_url).hostname not in allowed:
         raise HTTPException(400, "Invalid origin_url")
     if member.get("subscription_status") in LIVE_SUBS:
         raise HTTPException(400, "You're already on Pro")
@@ -345,7 +347,8 @@ async def _set_cancel(member: dict, flag: bool):
         raise HTTPException(400, "No active subscription")
     stripe_ready()
     sub = await run_in_threadpool(stripe.Subscription.modify, member["subscription_id"], cancel_at_period_end=flag)
-    await db.users.update_one({"user_id": member["user_id"]}, {"$set": {"cancel_at_period_end": flag}})
+    await db.users.update_one({"user_id": member["user_id"]}, {"$set": {
+        "cancel_at_period_end": flag, "current_period_end": period_end(sub.to_dict())}})
     return {"cancel_at_period_end": sub.cancel_at_period_end}
 
 
@@ -384,6 +387,12 @@ async def mark_paid(s: dict) -> None:
         "stripe_customer_id": s.get("customer"), "subscription_id": s.get("subscription"),
         "subscription_status": "active", "cancel_at_period_end": False,
         "discount_cents": tx.get("discount_cents", 0), "pro_since": now()}})
+    if s.get("subscription"):
+        try:
+            sub = (await run_in_threadpool(stripe.Subscription.retrieve, s["subscription"])).to_dict()
+            await db.users.update_one({"user_id": tx["user_id"]}, {"$set": {"current_period_end": period_end(sub)}})
+        except stripe.StripeError:
+            pass
     invoice = s.get("invoice")
     if isinstance(invoice, str):
         try:
@@ -455,7 +464,8 @@ async def stripe_webhook(request: Request):
     elif t == "charge.refunded":
         state = "refunded" if obj.get("refunded") else "partially_refunded"
         await db.payment_transactions.update_one(
-            {"stripe_payment_intent_id": obj.get("payment_intent")},
+            {"$or": [{"stripe_payment_intent_id": obj.get("payment_intent")},
+                     {"stripe_customer_id": obj.get("customer"), "payment_status": "paid"}]},
             {"$set": {"status": state, "payment_status": state, "updated_at": now()}})
     return {"received": True}
 

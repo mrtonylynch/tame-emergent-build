@@ -1,5 +1,6 @@
 import { X, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 export function Card({
   children,
@@ -116,7 +117,8 @@ export function Modal({
   wide?: boolean;
 }) {
   if (!open) return null;
-  return (
+  // Portal to <body>: an animated ancestor (transform) would otherwise trap the fixed overlay inside its card.
+  return createPortal(
     <div
       className="animate-overlay-in fixed inset-0 z-50 flex items-end justify-center bg-ink/30 p-0 backdrop-blur-[2px] sm:items-center sm:p-6"
       onClick={onClose}
@@ -145,7 +147,8 @@ export function Modal({
         </div>
         <div className="overflow-y-auto px-6 py-5">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
