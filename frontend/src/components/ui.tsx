@@ -4,12 +4,15 @@ import type { ReactNode } from 'react';
 export function Card({
   children,
   className = '',
+  'data-testid': testId,
 }: {
   children: ReactNode;
   className?: string;
+  'data-testid'?: string;
 }) {
   return (
     <div
+      data-testid={testId}
       className={`rounded-2xl border border-line bg-card shadow-card ${className}`}
     >
       {children}
@@ -58,7 +61,9 @@ export function Button({
   disabled = false,
   className = '',
   type = 'button',
+  'data-testid': testId,
 }: {
+  'data-testid'?: string;
   children: ReactNode;
   onClick?: () => void;
   variant?: 'primary' | 'secondary' | 'ghost' | 'warm' | 'quiet';
@@ -84,6 +89,7 @@ export function Button({
   };
   return (
     <button
+      data-testid={testId}
       type={type}
       onClick={onClick}
       disabled={disabled}

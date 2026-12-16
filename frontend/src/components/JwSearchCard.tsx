@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { ExternalLink, Search } from 'lucide-react';
+import { jwSearchUrl } from '../lib/scripture';
 
 export function JwSearchCard() {
   const [query, setQuery] = useState('');
@@ -8,8 +9,7 @@ export function JwSearchCard() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!term) return;
-    const q = encodeURIComponent(term).replace(/%20/g, '+');
-    window.open(`https://www.jw.org/en/search/?q=${q}`, '_blank', 'noopener,noreferrer');
+    window.open(jwSearchUrl(term), '_blank', 'noopener,noreferrer');
   };
 
   return (

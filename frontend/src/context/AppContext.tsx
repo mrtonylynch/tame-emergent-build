@@ -68,6 +68,7 @@ interface AppContextValue {
   resetAll: () => void;
   // journal
   saveJournal: (text: string) => void;
+  updateJournal: (fn: (entries: JournalEntry[]) => JournalEntry[]) => void;
   // tasks
   addTask: (text: string, area?: string) => void;
   toggleTask: (id: string) => void;
@@ -808,10 +809,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [patch],
   );
 
+  const updateJournal = useCallback(
+    (fn: (entries: JournalEntry[]) => JournalEntry[]) => patch((s) => ({ ...s, journal: fn(s.journal) })),
+    [patch],
+  );
+
   const value = useMemo<AppContextValue>(
     () => ({
       state,
       today,
+      updateJournal,
       completeOnboarding,
       setGuidanceMode,
       setLayout,
@@ -859,6 +866,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [
       state,
       today,
+      updateJournal,
       completeOnboarding,
       setGuidanceMode,
       setLayout,

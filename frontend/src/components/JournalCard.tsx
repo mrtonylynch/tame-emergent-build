@@ -1,30 +1,31 @@
-import { useEffect, useRef, useState } from 'react';
-import { BookOpen, Check, History, PenLine, Sparkles, Wind, Library, Upload, CalendarDays, BookMarked } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { BookOpen, Check, History, PenLine, Sparkles, Wind, Library, Upload, CalendarDays, BookMarked, Feather, Lock, Search, ShieldCheck } from 'lucide-react';
+import { useJournalVault } from '../context/JournalVault';
+import { JournalIntro } from './journal/JournalIntro';
+import { JournalHistory } from './journal/JournalHistory';
+import { JournalPrivacy } from './journal/JournalPrivacy';
+import { LockSuggestion, UnlockForm } from './journal/JournalLock';
 import { Badge, Button, Card, Modal, SectionTitle } from './ui';
 import { useApp } from '../context/AppContext';
 import { coachingFor } from '../lib/coaching';
-import { usesScripture, verseForMoment, prescribeVerses, diagnoseThemes, jwOrgUrl, jwFurtherReadingFor, verseByRef } from '../lib/scripture';
+import { usesScripture, verseForMoment, prescribeVerses, diagnoseThemes, jwOrgUrl, jwSearchUrl, jwFurtherReadingFor, verseByRef } from '../lib/scripture';
 import { planFor, todaysJournal } from '../services/storage';
 import type { ToneState, VerseSourceMode, WeekReading, PersonalPortion } from '../lib/types';
 import { ExternalLink } from 'lucide-react';
 import { parseWorkbookPdf, builtinReadingFor, weekKeyOf, weekLabelOf, refsFromLabel, emptyWeekReading } from '../lib/workbook';
 
 export function JournalCard({ date }: { date: string }) {
-  const { state, saveJournal } = useApp();
+  const { state } = useApp();
+  const vault = useJournalVault();
   const existing = todaysJournal(state, date);
-  const [text, setText] = useState(existing?.text ?? '');
-  const [saved, setSaved] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
-
-  useEffect(() => {
-    setText(existing?.text ?? '');
-  }, [date]); // eslint-disable-line react-hooks/exhaustive-deps
-
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const locked = vault.enabled && !vault.unlocked;
   const tone: ToneState | null = existing?.tone ?? null;
   const coaching = coachingFor(tone ?? 'Neutral');
 
   return (
-    <Card className="animate-fade-up p-6">
+    <Card className="animate-fade-up p-6" data-testid="journal-card">
       <SectionTitle
         icon={Wind}
         title="What's on my mind today?"
@@ -37,74 +38,31 @@ export function JournalCard({ date }: { date: string }) {
           ) : undefined
         }
       />
-      <textarea
-        value={text}
-        onChange={(e) => {
-          setText(e.target.value);
-          setSaved(false);
-        }}
-        rows={4}
-        placeholder="Everything circling in your head — worries, ideas, to-dos, feelings…"
-        className="mt-4 w-full resize-none rounded-xl border border-line bg-canvas px-4 py-3 text-sm leading-relaxed text-ink placeholder:text-ink-faint focus:border-sage-300 focus:outline-none"
-      />
-      <div className="mt-3 flex items-center justify-between">
-        <p className="text-xs text-ink-faint">
-          {saved ? 'Saved — your coaching tone is set for today.' : 'Only you can see this.'}
-        </p>
-        <div className="flex items-center gap-2">
-          {state.journal.length > 0 && (
-            <Button
-              size="sm"
-              variant="quiet"
-              onClick={() => setHistoryOpen(true)}
-            >
-              <History size={14} /> History ({state.journal.length})
-            </Button>
-          )}
-          <Button
-            size="sm"
-            onClick={() => {
-              saveJournal(text);
-              setSaved(true);
-            }}
-            disabled={!text.trim()}
-          >
-            <PenLine size={14} /> Set Today's Tone
+      <p className="mt-3 flex items-center gap-1.5 text-xs text-ink-soft" data-testid="journal-privacy-note">
+        <ShieldCheck size={13} className="text-sage-600" /> Only you can read this. It stays on this device. Not even Tame can see it.
+      </p>
+      <JournalIntro />
+      {locked ? <UnlockForm /> : (
+        <>
+          <LockSuggestion />
+          <JournalEditor key={`${date}-${vault.unlocked}`} date={date} initial={existing?.text ?? ''} />
+        </>
+      )}
+      <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+        {vault.enabled && vault.unlocked && (
+          <Button size="sm" variant="ghost" data-testid="journal-lock-now" onClick={vault.lock}><Lock size={14} /> Lock</Button>
+        )}
+        <Button size="sm" variant="ghost" data-testid="journal-privacy-btn" onClick={() => setPrivacyOpen(true)}>
+          <ShieldCheck size={14} /> Privacy &amp; backup
+        </Button>
+        {!locked && state.journal.length > 0 && (
+          <Button size="sm" variant="quiet" data-testid="journal-history-btn" onClick={() => setHistoryOpen(true)}>
+            <History size={14} /> History ({state.journal.length})
           </Button>
-        </div>
+        )}
       </div>
-
-      <Modal
-        open={historyOpen}
-        onClose={() => setHistoryOpen(false)}
-        title="Your thought history"
-        subtitle="Everything you've poured out here, newest first."
-        wide
-      >
-        <div className="space-y-3">
-          {state.journal.length === 0 ? (
-            <p className="text-sm text-ink-soft">No entries yet.</p>
-          ) : (
-            state.journal.map((entry) => (
-              <div
-                key={entry.id}
-                className={`rounded-xl border px-4 py-3 ${entry.date === date ? 'border-sage-300 bg-sage-50' : 'border-line bg-canvas'}`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-ink-soft">
-                    {new Date(`${entry.date}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
-                    {entry.date === date ? ' · today' : ''}
-                  </span>
-                  <Badge tone={entry.tone === 'Determined' || entry.tone === 'Hopeful' ? 'sage' : entry.tone === 'Neutral' ? 'neutral' : 'clay'}>
-                    <Sparkles size={11} /> {entry.tone}
-                  </Badge>
-                </div>
-                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink">{entry.text}</p>
-              </div>
-            ))
-          )}
-        </div>
-      </Modal>
+      <JournalHistory open={historyOpen} onClose={() => setHistoryOpen(false)} today={date} />
+      <JournalPrivacy open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
 
       {tone && (
         <div className="mt-4 animate-fade-up rounded-xl border border-sage-100 bg-sage-50 px-4 py-3">
@@ -118,6 +76,61 @@ export function JournalCard({ date }: { date: string }) {
         </div>
       )}
     </Card>
+  );
+}
+
+function JournalEditor({ date, initial }: { date: string; initial: string }) {
+  const { saveJournal } = useApp();
+  const [text, setText] = useState(initial);
+  const [saved, setSaved] = useState(false);
+  const wroteToday = !!initial.trim() || saved;
+  return (
+    <>
+      {!wroteToday && (
+        <p className="mt-4 flex items-center gap-1.5 rounded-lg bg-sage-50 px-3 py-2 text-sm text-sage-800" data-testid="journal-nudge">
+          <Feather size={14} /> You haven't written today. Two lines is enough.
+        </p>
+      )}
+      <textarea
+        data-testid="journal-textarea"
+        value={text}
+        onChange={(e) => {
+          setText(e.target.value);
+          setSaved(false);
+        }}
+        rows={4}
+        placeholder="Everything circling in your head — worries, ideas, to-dos, feelings…"
+        className="mt-4 w-full resize-none rounded-xl border border-line bg-canvas px-4 py-3 text-sm leading-relaxed text-ink placeholder:text-ink-faint focus:border-sage-300 focus:outline-none"
+      />
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <p className="text-xs text-ink-faint">{saved ? 'Saved — your coaching tone is set for today.' : `Today · ${date}`}</p>
+        <Button
+          size="sm"
+          data-testid="journal-save-btn"
+          onClick={() => {
+            saveJournal(text);
+            setSaved(true);
+          }}
+          disabled={!text.trim()}
+        >
+          <PenLine size={14} /> Set Today's Tone
+        </Button>
+      </div>
+    </>
+  );
+}
+
+function VerseLinks({ verseRef, className = 'mt-1.5' }: { verseRef: string; className?: string }) {
+  const link = 'inline-flex items-center gap-1 text-xs font-semibold text-sage-600 hover:text-sage-800';
+  return (
+    <span className={`${className} inline-flex flex-wrap items-center gap-3`}>
+      <a href={jwOrgUrl(verseRef)} target="_blank" rel="noreferrer" className={link}>
+        Read on jw.org <ExternalLink size={11} />
+      </a>
+      <a href={jwSearchUrl(verseRef)} target="_blank" rel="noopener noreferrer" className={link} data-testid="verse-search-link">
+        Search on jw.org <Search size={11} />
+      </a>
+    </span>
   );
 }
 
@@ -237,14 +250,7 @@ export function VerseAnchor({ date }: { date: string }) {
             <p className="mt-1 font-serif text-sm italic leading-relaxed text-ink-soft">
               “{v.text}”
             </p>
-            <a
-              href={jwOrgUrl(v.ref)}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-sage-600 hover:text-sage-800"
-            >
-              Read on jw.org <ExternalLink size={11} />
-            </a>
+            <VerseLinks verseRef={v.ref} />
           </div>
         );
       })}
@@ -270,14 +276,7 @@ export function VerseAnchor({ date }: { date: string }) {
                   <div className="text-sm">
                     <span className="font-medium text-ink">{v.ref}</span>
                     <span className="text-ink-soft"> — {v.text}</span>
-                    <a
-                      href={jwOrgUrl(v.ref)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-sage-600 hover:text-sage-800"
-                    >
-                      Read on jw.org <ExternalLink size={11} />
-                    </a>
+                    <VerseLinks verseRef={v.ref} className="mt-1 flex" />
                   </div>
                 </li>
               ))}
@@ -315,14 +314,7 @@ function VerseRow({ ref_, index }: { ref_: string; index: number }) {
       </span>
       <div className="text-sm">
         <span className="font-medium text-ink">{ref_}</span>
-        <a
-          href={jwOrgUrl(ref_)}
-          target="_blank"
-          rel="noreferrer"
-          className="ml-2 inline-flex items-center gap-1 text-xs font-semibold text-sage-600 hover:text-sage-800"
-        >
-          Read on jw.org <ExternalLink size={11} />
-        </a>
+        <VerseLinks verseRef={ref_} className="ml-2" />
       </div>
     </li>
   );

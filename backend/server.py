@@ -1,6 +1,31 @@
-from fastapi import FastAPI
+import os
+from contextlib import asynccontextmanager
 
-app = FastAPI()
+from dotenv import load_dotenv
+
+load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
+
+from fastapi import FastAPI  # noqa: E402
+from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
+
+try:
+    from backend.clerk_auth import clerk_router
+    from backend import billing
+except ModuleNotFoundError:
+    from clerk_auth import clerk_router
+    import billing
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    await billing.on_startup()
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app.include_router(clerk_router)
+app.include_router(billing.router)
 
 
 @app.get("/api/health")

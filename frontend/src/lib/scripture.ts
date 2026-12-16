@@ -165,6 +165,10 @@ const BOOK_SLUGS: Record<string, string> = {
 };
 
 /** Deep link to the passage on jw.org's official NWT reader (link out, never embed). */
+export function jwSearchUrl(term: string): string {
+  return `https://www.jw.org/en/search/?q=${encodeURIComponent(term.trim()).replace(/%20/g, '+')}`;
+}
+
 export function jwOrgUrl(ref: string): string {
   const match = ref.match(/^((?:[1-3]\s)?[A-Za-z]+)\s(\d+):/);
   if (!match) return 'https://www.jw.org/en/library/bible/nwt/books/';

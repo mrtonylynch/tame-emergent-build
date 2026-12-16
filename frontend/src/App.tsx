@@ -32,7 +32,8 @@ import { DailyBriefModal } from './components/DailyBriefModal';
 import { EveningReviewModal } from './components/EveningReviewModal';
 import { StreakInsuranceBanner } from './components/StreakInsuranceBanner';
 import { Scoreboard } from './components/Scoreboard';
-import { PricingModal } from './components/PricingModal';
+import { PricingModal, UPGRADE_INTENT_KEY } from './components/PricingModal';
+import { AccountMenu } from './components/AccountMenu';
 import { MilestonesCard } from './components/MilestonesCard';
 import { PatternDataCard } from './components/PatternDataCard';
 import { SafeSection } from './components/SafeSection';
@@ -44,7 +45,11 @@ export default function App() {
   const [recoveryOpen, setRecoveryOpen] = useState(false);
   const [clutterOpen, setClutterOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [pricingOpen, setPricingOpen] = useState(false);
+  const [pricingOpen, setPricingOpen] = useState(() => {
+    const intent = localStorage.getItem(UPGRADE_INTENT_KEY) === '1';
+    if (intent) localStorage.removeItem(UPGRADE_INTENT_KEY);
+    return intent;
+  });
   const [referOpen, setReferOpen] = useState(false);
   const [autoStart, setAutoStart] = useState<{ minutes: number; nonce: number } | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -106,6 +111,7 @@ export default function App() {
             </button>
             <FocusTimer autoStart={autoStart} />
           </div>
+          <AccountMenu />
           <button onClick={() => setSettingsOpen(true)} aria-label="Settings" className="shrink-0 rounded-xl p-2 text-ink-soft hover:bg-canvas hover:text-ink">
             <Settings size={18} />
           </button>
@@ -261,8 +267,8 @@ function HeaderAction({
       }`}
     >
       <Icon size={14} />
-      <span className="hidden xl:inline">{label}</span>
-      <span className="hidden lg:inline xl:hidden">{shortLabel}</span>
+      <span className="hidden 2xl:inline">{label}</span>
+      <span className="hidden lg:inline 2xl:hidden">{shortLabel}</span>
     </button>
   );
 }

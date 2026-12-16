@@ -1,6 +1,7 @@
 import type { TameState, Task, Milestone } from '../lib/types';
 import { defaultResetRhythm } from '../lib/rhythm';
 import { normalizeTone } from '../lib/coaching';
+import { persistTexts, vaultEnabled, disableVault } from '../lib/vault';
 import type { HabitCheck } from '../lib/types';
 
 const STORAGE_KEY = 'tame:v1';
@@ -128,6 +129,12 @@ export function loadState(): TameState {
 
 export function saveState(state: TameState): void {
   try {
+    if (vaultEnabled()) {
+      persistTexts(state.journal);
+      const sealedState = { ...state, journal: state.journal.map((j) => ({ ...j, text: '' })) };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(sealedState));
+      return;
+    }
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
     // storage full or unavailable: app keeps working in-memory
@@ -137,6 +144,7 @@ export function saveState(state: TameState): void {
 export function clearState(): void {
   try {
     window.localStorage.removeItem(STORAGE_KEY);
+    disableVault();
   } catch {
     // noop
   }
