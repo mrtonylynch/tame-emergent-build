@@ -1,0 +1,10 @@
+# Minimal production dependencies used by the FastAPI service.
+fastapi==0.141.1
+uvicorn==0.25.0
+python-dotenv==1.2.4
+requests==2.34.2
+PyJWT==2.15.1
+motor==3.7.1
+pymongo==4.18.3
+stripe==14.4.2
+httpx==0.29.0
